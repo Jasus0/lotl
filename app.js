@@ -292,6 +292,7 @@ function draw() {
   const typed = ['answer','petname','code','rename'].map(i => [i, document.getElementById(i)?.value]), f = document.activeElement?.closest?.('#app button')?.dataset, k = f && Object.keys(f)[0];
   const spot = k && `[data-${k}="${f[k]}"]`, same = draw.at === view + (R?.i ?? '');
   draw.at = view + (R?.i ?? ''); lastDay = today();
+  document.documentElement.dataset.page = view === 'quiz' ? { ok:'ok', no:'no' }[R.state] || '' : view;
   app.innerHTML = view.startsWith('t:') ? V.topic(view.slice(2)) : V[view]();
   if (same) { for (const [i, v] of typed) { const e = document.getElementById(i); if (e && v !== undefined && !e.disabled) e.value = v; } if (spot) app.querySelector(spot)?.focus({ preventScroll: true }); }
   if (view === 'quiz') {
