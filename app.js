@@ -407,19 +407,30 @@ const V = {
       <button class="big stick" data-go="home">Weiter</button></div>`;
   }
 };
-/* Transitions. The old screen stays on top for a moment and fades out while the new one glides in.
-   It can't be tapped, so quick fingers never have to wait. */
+/* Transitions. Neighbouring screens and questions push each other aside; otherwise the old one fades out.
+   The old screen is kept exactly as it was, and can't be tapped, so quick fingers never have to wait. */
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const place = v => v === 'home' ? 0 : v === 'topics' ? 1 : v === 'words' ? 1.1 : v.startsWith('t:') ? 1.2 : v === 'me' ? 2 : 9;
 let ghost = null, seen = '', wasAsking = false;
-function leave() {
+function leave(kind) {
   ghost?.remove(); ghost = null;
   if (!app.firstChild || still()) return;
   const g = ghost = document.createElement('div'), box = document.createElement('div'), y = window.scrollY;
-  g.className = 'ghost'; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.dataset.page = document.documentElement.dataset.page || '';
-  box.append(...app.childNodes); box.querySelector('nav')?.remove(); box.querySelectorAll('[id]').forEach(e => { if (!e.closest('svg')) e.removeAttribute('id'); });
+  const running = app.getAnimations?.({ subtree: true }).map(a => [a.effect.target, a.animationName, a.currentTime]) || [];
+  g.className = 'ghost ' + kind; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.dataset.page = document.documentElement.dataset.page || '';
+  box.style.minHeight = app.offsetHeight + 'px';
+  app.style.setProperty('--was', getComputedStyle(document.documentElement).getPropertyValue('--page'));
+  // The menu only turns invisible: without its space the axolotl would drop down.
+  box.append(...app.childNodes); box.querySelectorAll('[id]').forEach(e => { if (!e.closest('svg')) e.removeAttribute('id'); });
   g.append(box); document.body.append(g); g.scrollTop = y;
-  setTimeout(() => { g.remove(); if (ghost === g) ghost = null; }, 180);
+  // Moving elements restarts their animations, so freeze each one where it was.
+  for (const a of g.getAnimations?.({ subtree: true }) || []) {
+    const at = a.effect.target; if (at === g || at === box) continue;
+    const was = running.find(r => r[0] === at && r[1] === a.animationName);
+    if (was) { a.pause(); a.currentTime = was[2]; } else a.cancel();
+  }
+  app.classList.toggle('moving', kind === 'fwd' || kind === 'back');
+  setTimeout(() => { if (ghost !== g) return; g.remove(); ghost = null; app.classList.remove('moving'); }, 400);
 }
 function draw() {
   if (!S.placed && view !== 'quiz' && view !== 'hatch') view = 'hello';
@@ -429,7 +440,7 @@ function draw() {
   draw.at = view + (R?.i ?? ''); lastDay = today();
   const key = draw.at + (view === 'hatch' ? hatched : ''), old = seen.replace(/(quiz|hatch|done|home|hello|topics|words|me).*/, '$1'), moved = seen && key !== seen;
   const kind = !moved ? '' : view === 'quiz' && old === 'quiz' ? 'next' : place(view) > 8 || place(old) > 8 ? 'fade' : place(view) >= place(old) ? 'fwd' : 'back';
-  if (moved || (wasAsking && !asking)) leave();
+  if (moved || (wasAsking && !asking)) leave(kind || 'fade');
   seen = key; wasAsking = asking; app.dataset.in = kind;
   document.documentElement.dataset.page = view === 'quiz' ? { ok:'ok', no:'no' }[R.state] || '' : view;
   const at = view.startsWith('t:') && view.slice(2);
@@ -635,5 +646,17 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ S, R, sel, view }));
 const boot = d => { if (d?.S) { d = JSON.parse(JSON.stringify(d)); S = clean(d.S) || S; if (d.R) ({ R, sel, view } = d); } draw(); };
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+// Prepares the sound and the other pages while she looks at the start screen, so the first change is as smooth as the rest.
+const warm = steps => steps.length && setTimeout(() => {
+  const v = steps.shift();
+  if (view !== 'home' || mood || ghost) steps.unshift(v);
+  else if (v === 'sound') SND.warm();
+  else {
+    const d = document.createElement('div'); d.className = 'ghost'; d.style.cssText = 'transform:translateX(200vw)'; d.inert = true; d.innerHTML = `<div>${V[v]().replace(/ id="[^"]*"/g, '')}</div>`;
+    document.body.append(d); setTimeout(() => d.remove(), 120);
+  }
+  warm(steps);
+}, 350);
+warm(['sound', 'topics', 'me', 'words']);
 if ('serviceWorker' in navigator && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

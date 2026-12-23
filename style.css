@@ -157,17 +157,25 @@ details{background:#fff;border-radius:22px;padding:0 16px}summary{padding:13px 0
 @keyframes puff{to{transform:scale(.3) translateY(-20px);opacity:0}}
 @keyframes fall{0%{opacity:1;transform:none}100%{opacity:.9;transform:translateY(420px) rotate(560deg)}}
 .fb .peek{animation:peek .3s ease-out}@keyframes peek{from{transform:translateY(60px)}}
-/* transitions between screens and questions (see leave() in app.js) */
-:root{--ease:cubic-bezier(.2,.8,.25,1)}
-.ghost{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;background:var(--page);animation:out .14s ease-out both}.ghost>div{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--foam);overflow-x:clip}.ghost *{animation:none!important;transition:none!important}
+/* transitions between screens and questions (see leave() in app.js). --w: the width of the app */
+:root{--ease:cubic-bezier(.2,.8,.25,1);--slide:.36s cubic-bezier(.32,.72,.2,1);--w:min(100vw,520px)}
+html,body{transition:background-color .3s}
+.ghost{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none}.ghost>div{position:relative;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--foam);will-change:transform}
 @media(display-mode:standalone){.ghost{bottom:auto;height:100vh}}
-@keyframes out{to{opacity:0}}
-/* the menu stays put above the old screen */
-#app>nav{z-index:7}
-[data-in=fwd]{--x:34px}[data-in=back]{--x:-34px}[data-in=next]{--x:44px}[data-in=fade]{--y:18px}
-[data-in=fwd]>.pad,[data-in=back]>.pad,[data-in=fade]>.pad,[data-in=fade]>.quiz>:not(.top),[data-in=next]>.quiz>:not(.top):not(.foot){animation:in .32s var(--ease) .07s backwards}
-@keyframes in{from{opacity:0;transform:translate(var(--x,0),var(--y,0))}}
-[data-in=fwd]>nav [aria-current],[data-in=back]>nav [aria-current],[data-in=fade] nav [aria-current],.opt[aria-pressed=true]:enabled,.end[aria-pressed=true]:enabled,.tiles.to .tile:last-child:enabled{animation:pick .24s var(--ease)}@keyframes pick{from{transform:scale(.92)}55%{transform:scale(1.03)}}
+.ghost nav,.ghost.next .top{visibility:hidden}
+.ghost:not([data-page=home]):not([data-page=hello]):not([data-page=hatch])>div::before{content:"";position:sticky;top:0;z-index:5;flex:none;height:var(--t);margin-bottom:calc(-1*var(--t));background:#1fb0c0}
+.ghost.fade{animation:out .2s ease-out both}@keyframes out{to{opacity:0}}
+.ghost.next>div{background:none}.ghost.fwd>div,.ghost.next>div{--x:calc(-1*var(--w))}.ghost.back>div{--x:var(--w)}
+.ghost.fwd>div,.ghost.back>div,.ghost.next>div{animation:off var(--slide) both}@keyframes off{to{transform:translate3d(var(--x),0,0)}}
+#app[data-in=fwd],#app[data-in=next]{--x:var(--w)}#app[data-in=back]{--x:calc(-1*var(--w))}
+#app[data-in=fwd]>:not(nav),#app[data-in=back]>:not(nav),#app[data-in=next]>.quiz>:not(.top){animation:on var(--slide) backwards}@keyframes on{from{transform:translate3d(var(--x),0,0)}}
+#app[data-in=fade]>.pad,#app[data-in=fade]>.quiz>:not(.top){animation:in .34s var(--ease) .08s backwards}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+/* the menu stays put above both screens, only its colours change */
+#app>nav{z-index:7}#app[data-in=fwd]>nav,#app[data-in=back]>nav{animation:ground .3s}@keyframes ground{from{background-color:var(--was)}}
+#app>nav::before{transition:opacity .2s}#app.moving>nav::before{opacity:0}
+#app[data-in=fwd]>nav [aria-current],#app[data-in=back]>nav [aria-current]{animation:pick .3s var(--ease)}
+#app.moving .scene *{animation-play-state:paused!important}
+.opt[aria-pressed=true]:enabled,.end[aria-pressed=true]:enabled,.tiles.to .tile:last-child:enabled{animation:pick .24s var(--ease)}@keyframes pick{from{transform:scale(.92)}55%{transform:scale(1.03)}}
 .veil{animation:veil .2s ease-out}@keyframes veil{from{background:#06283a00}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* touch */

@@ -3,14 +3,12 @@ const SND = (() => {
   let ac = null, out = null, tuneOut = null, on = true, stale = false;
   // An iPhone can leave the sound engine dead after a call, a lock or a switch to another app, sometimes
   // while it still claims to be running. So a fresh one is built on the first tap after coming back.
+  const make = () => { ac = new (window.AudioContext || window.webkitAudioContext)(); stale = false; out = ac.createGain(); out.gain.value = .85; out.connect(ac.destination); };
   const ready = () => {
     if (!on) return false;
     try {
       if (ac && (stale || ac.state === 'interrupted' || ac.state === 'closed')) { try { ac.close(); } catch {} ac = tuneOut = null; }
-      if (!ac) {
-        ac = new (window.AudioContext || window.webkitAudioContext)(); stale = false;
-        out = ac.createGain(); out.gain.value = .85; out.connect(ac.destination);
-      }
+      if (!ac) make();
       if (ac.state !== 'running') ac.resume().catch(() => {});
       return true;
     } catch { return false; }
@@ -104,6 +102,8 @@ const SND = (() => {
         said = ''; ended(); return false;
       }
     },
+    // Starts the engine ahead of the first tap, so that tap doesn't have to wait for it.
+    warm() { if (on && !ac) try { make(); } catch {} },
     play(name, arg) { if (ready()) try { fx[name](arg); } catch {} },
     hush() { shush(); if (ac) fx.hush(); },
     sleep() { shush(); if (ac) fx.hush(); stale = true; },
