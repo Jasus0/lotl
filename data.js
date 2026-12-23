@@ -5,10 +5,17 @@
      ['t', sentence, [accepted answers], hint, German explanation]          type the answer
      ['o', German sentence, English sentence, German explanation]           put words in order
      ['x', sentence with the *wrong* word, correction, German explanation]  find the mistake
+     ['m', task, [[left, right], ...], German explanation]                  connect the boxes with lines
+     ['s', task, [[net, [words]], ...], German explanation]                 sort words into nets
+     ['p', task, [[card, card], ...], German explanation]                   find the pairs
+     ['b', task, [right words], [wrong words], German explanation]          pop the right bubbles
+     ['h', sentence, [extra words], German explanation]                     listen and build the sentence
+     ['q', message, right reply, [wrong replies], German explanation]       chat
+     ['z', sentence, right answer, [wrong answers], time, explanation]      since / for / ago with a timeline
    ___ is the gap.
 
-   Saved progress is stored by position (topic id + number), so add new exercises
-   at the END of a list and don't reorder the old ones.
+   Saved progress is stored by position (topic id + number), so never reorder or delete old exercises.
+   Add new ones at the END of the topic's list in PLAY (further down). Vocabulary: at the END of a theme in VOCAB.
    `test` = which exercises are used in the placement quiz. */
 
 const IRREGULAR = [
@@ -260,4 +267,236 @@ const TOPICS = [
   ['x','The man *which* lives here is a doctor.','who','Der Mann ist eine Person: who.'],
   ['x',"Be careful, Ben! Don't hurt *you*!",'yourself','Ben soll sich nicht selbst wehtun: yourself.']
 ]}
+];
+
+/* since / for / ago */
+TOPICS.push({ id:'fs', part:2, soon:true, name:'for, since, ago', de:'Seit wann und wie lange?', test:[0],
+  rule:`<ul><li><b>since</b> + Startpunkt: since Monday, since 2019</li><li><b>for</b> + Dauer: for two days, for a year</li>
+    <li>Dauer + <b>ago</b> = vor: two days ago</li></ul>
+    <p>Geht es bis heute? Dann <b>have / has + 3. Form</b>:</p>
+    <ul><li>I <b>have lived</b> here <b>since</b> 2019.</li><li>I <b>have lived</b> here <b>for</b> five years.</li></ul>
+    <p>Bei <b>ago</b> ist es vorbei, also Simple Past: I <b>moved</b> here two years <b>ago</b>.</p>`,
+  items:[
+  ['c','I have had this phone ___ Christmas.','since',['for','ago'],'Christmas ist ein Startpunkt: since.'],
+  ['c','She has been ill ___ three days.','for',['since','ago'],'three days ist eine Dauer: for.'],
+  ['z','I have known Mia ___ 2021.','since',['for','ago'],'2021','2021 ist ein Startpunkt: since.'],
+  ['z','I have played tennis ___ two years.','for',['since','ago'],'two years','two years ist eine Dauer: for.'],
+  ['s','Startpunkt oder Dauer?',[['since',['Monday','2020','last summer']],['for',['two weeks','an hour','a long time']]],'Startpunkt: since. Dauer: for.'],
+  ['m','Was heißt das?',[['since Monday','seit Montag'],['for two days','seit zwei Tagen'],['two days ago','vor zwei Tagen'],['on Monday','am Montag']],'„seit“ heißt since oder for. Startpunkt: since. Dauer: for.'],
+  ['z','I met Ben two weeks ___.','ago',['since','for'],'two weeks','ago = vor. Es steht hinter der Zeit.'],
+  ['c','I got my dog two years ___.','ago',['since','for'],'ago = vor. Es steht hinter der Zeit.'],
+  ['b','Was passt zu „since“?',['yesterday','my birthday',"8 o'clock"],['ten minutes','a month','three years'],'since braucht einen Startpunkt. Eine Dauer passt zu for.'],
+  ['x','I *live* here since 2019.','have lived','Von 2019 bis heute: have + 3. Form.'],
+  ['q','How long have you had your dog?','For three years.',['Since three years.','Three years ago.'],'three years ist eine Dauer: for.'],
+  ['c','We ___ friends since last year.','have been',['are','were'],'Seit letztem Jahr bis heute: have + 3. Form.'],
+  ['b','Was passt zu „for“?',['five minutes','a week','ten years'],['Friday','2018','last night'],'for braucht eine Dauer. Ein Startpunkt passt zu since.'],
+  ['t','She has ___ at this school for two years.',['been'],'be','be, was/were, been. Nach has kommt die 3. Form.'],
+  ['h','He has been here for an hour.',['since','have'],'an hour ist eine Dauer: for.'],
+  ['z','Dad has worked there ___ April.','since',['for','ago'],'April','April ist ein Startpunkt: since.'],
+  ['x','I have known her *since* five years.','for','five years ist eine Dauer: for.'],
+  ['q','When did you get your phone?','Two months ago.',['For two months.','Since two months.'],'When fragt nach dem Zeitpunkt: vor zwei Monaten, two months ago.'],
+  ['z','We moved here a year ___.','ago',['since','for'],'a year','Der Umzug ist vorbei: ago mit Simple Past.'],
+  ['s','Welche Zeitform passt dazu?',[['Simple Past',['two days ago','yesterday','last week']],['Present Perfect',['since May','since 2020','not yet']]],'Vorbei: Simple Past. Bis heute: Present Perfect.'],
+  ['c','I saw Tom an hour ___.','ago',['since','for'],'Vor einer Stunde: an hour ago.'],
+  ['p','Was gehört zusammen?',[['since','Startpunkt'],['for','Dauer'],['ago','vor'],['already','schon']],'since: Startpunkt. for: Dauer. ago: vor.'],
+  ['o','Ich kenne ihn seit zwei Jahren.','I have known him for two years.','Dauer bis heute: have known und for.']
+]});
+
+/* Playful exercises. They are added after each topic's own list. */
+const PLAY = {
+sp:[
+  ['s','Braucht das Verb ein s?',[['mit s',['he','she','my dog']],['ohne s',['we','they','you']]],'He, she, it, das s muss mit!'],
+  ['m','Verbinde mit der he-Form.',[['go','goes'],['watch','watches'],['cry','cries'],['have','has']],'Nach o und ch kommt -es, aus y wird -ies. have wird zu has.'],
+  ['q','What do you do on Sundays?','I play tennis.',['I plays tennis.','I playing tennis.'],'Bei I kommt kein s: I play.'],
+  ['b','Was passt zu „he“?',['plays','goes','likes'],['play','have','do'],'Bei he muss das s mit.'],
+  ['h','My sister goes to bed at nine.',['go','night'],'My sister = she. Also goes.']],
+do:[
+  ['q','Do you like pizza?','Yes, I do.',['Yes, I like.','Yes, I does.'],'In der Kurzantwort wiederholst du den Helfer: do.'],
+  ['s','do oder does?',[['do',['you','they','your friends']],['does',['he','it','your sister']]],'Bei he, she, it heißt es does.'],
+  ['m','Verbinde Frage und Antwort.',[['Do you swim?','Yes, I do.'],['Does he swim?','Yes, he does.'],['Do they swim?','Yes, they do.'],['Does she swim?','Yes, she does.']],'Die Antwort nimmt den Helfer aus der Frage.'],
+  ['q','Does your brother play football?',"No, he doesn't.",["No, he don't.",'No, he plays not.'],"Bei he heißt es doesn't."],
+  ['h',"She doesn't like cheese.",["don't",'likes'],"Bei she: doesn't. Danach die Grundform."]],
+pp:[
+  ['s','Welche Zeitform passt dazu?',[['Simple Present',['always','every day','often']],['Progressive',['now','at the moment','Look!']]],'Regelmäßig: Simple Present. Gerade jetzt: Present Progressive.'],
+  ['m','Verbinde mit der ing-Form.',[['run','running'],['make','making'],['play','playing'],['lie','lying']],'run verdoppelt das n. Bei make fällt das e weg. Aus ie wird y.'],
+  ['q','What are you doing?',"I'm making a cake.",['I make a cake.','I making a cake.'],'Gerade jetzt: am, is oder are + ing.'],
+  ['b','Was ist richtig geschrieben?',['swimming','writing','playing'],['swiming','writeing','runing'],'swim und run verdoppeln den letzten Buchstaben. Bei write fällt das e weg.'],
+  ['h','They are playing in the garden.',['is','play'],'Bei they heißt es are.']],
+pa:[
+  ['s','was oder were?',[['was',['I','he','the dog']],['were',['we','you','my friends']]],'I, he, she, it: was. Alle anderen: were.'],
+  ['m','Verbinde mit der Vergangenheit.',[['play','played'],['stop','stopped'],['try','tried'],['like','liked']],'stop verdoppelt das p. Bei try wird y zu -ied.'],
+  ['b','Was passt zum Simple Past?',['yesterday','last week','in 2020'],['now','every day','tomorrow'],'Das Simple Past erzählt, was vorbei ist.'],
+  ['q','What did you do at the weekend?','I visited my grandma.',['I visit my grandma.','I have visit my grandma.'],'Das Wochenende ist vorbei: visited.'],
+  ['h','We watched a film last night.',['watch','light'],'last night ist vorbei: watched.']],
+ir:[
+  ['m','Verbinde mit der Vergangenheit.',[['go','went'],['see','saw'],['buy','bought'],['take','took']],'Diese vier brauchst du ständig.'],
+  ['p','Finde Verb und Vergangenheit.',[['think','thought'],['come','came'],['make','made'],['find','found']],'think, thought · come, came · make, made · find, found'],
+  ['b','Was ist Vergangenheit?',['bought','ran','knew'],['bring','sleep','win'],'buy, bought · run, ran · know, knew'],
+  ['m','Verbinde mit der Vergangenheit.',[['eat','ate'],['drink','drank'],['write','wrote'],['give','gave']],'eat, ate · drink, drank · write, wrote · give, gave'],
+  ['h','He bought a new bike.',['buy','blue'],'buy, bought.'],
+  ['p','Finde Verb und Vergangenheit.',[['fly','flew'],['swim','swam'],['tell','told'],['say','said']],'fly, flew · swim, swam · tell, told · say, said']],
+di:[
+  ['b','Was passt? „Did you ___?“',['go','see','eat'],['went','saw','ate'],'Nach did kommt immer die Grundform.'],
+  ['q','Did you see the match?',"No, I didn't.",["No, I didn't saw.","No, I don't saw."],"Kurzantwort mit did: No, I didn't."],
+  ['m','Verbinde Frage und Antwort.',[['Where did he go?','To the park.'],['When did he go?','At six.'],['Who did he meet?','His friends.'],['What did he eat?','A burger.']],'where = wo oder wohin, when = wann, who = wer oder wen, what = was'],
+  ['h',"I didn't go to school.",['went',"don't"],"Nach didn't kommt die Grundform: go."],
+  ['q','Where did you go?','I went to the zoo.',['I goed to the zoo.','I go to the zoo.'],'In der Antwort steht die Vergangenheit: went.']],
+pl:[
+  ['p','Finde Einzahl und Mehrzahl.',[['child','children'],['foot','feet'],['mouse','mice'],['man','men']],'Diese vier sind unregelmäßig.'],
+  ['s','Welche Endung in der Mehrzahl?',[['-s',['dog','book']],['-es',['bus','box']],['-ies',['baby','city']]],'Nach s und x kommt -es. Aus Konsonant + y wird -ies.'],
+  ['m','Verbinde mit der Mehrzahl.',[['tooth','teeth'],['knife','knives'],['woman','women'],['party','parties']],'tooth, teeth · knife, knives · woman, women · party, parties'],
+  ['b','Was ist Mehrzahl?',['people','children','feet'],['person','tooth','man'],'one person, two people · one child, two children · one foot, two feet'],
+  ['h',"This is my sister's room.",['these','rooms'],"Wem gehört es? Name oder Person + 's."]],
+kl:[
+  ['s','a oder an?',[['a',['dog','book','uniform']],['an',['apple','egg','hour']]],'Es zählt, was du hörst: a uniform („ju“), an hour (das h ist stumm).'],
+  ['b','Was kann man zählen?',['apple','book','friend'],['milk','money','rice'],'Zählbar: many. Nicht zählbar: much.'],
+  ['q','Have you got any pets?',"No, I haven't got any.",["No, I haven't got some.","No, I haven't got no."],'In der Verneinung steht any.'],
+  ['s','much oder many?',[['much',['water','money','time']],['many',['friends','books','apples']]],'Zählbar: many. Nicht zählbar: much.'],
+  ['h','There are some apples on the table.',['any','is'],'Mehrere Äpfel: There are some.']],
+pf:[
+  ['m','Verbinde mit der 3. Form.',[['go','gone'],['see','seen'],['eat','eaten'],['do','done']],'go, went, gone · see, saw, seen · eat, ate, eaten · do, did, done'],
+  ['s','have oder has?',[['have',['I','we','my friends']],['has',['he','Mia','my cat']]],'Bei he, she, it heißt es has.'],
+  ['q','Have you ever been to London?',"No, I haven't.",["No, I didn't.","No, I don't."],'Die Antwort nimmt den Helfer aus der Frage: have.'],
+  ['p','Finde Verb und 3. Form.',[['write','written'],['be','been'],['lose','lost'],['take','taken']],'write, wrote, written · be, was, been · lose, lost, lost · take, took, taken'],
+  ['h','I have never seen snow.',['saw','ever'],'Nach have kommt die 3. Form: seen.']],
+mo:[
+  ['m','Was heißt das?',[['have to','müssen'],["mustn't",'nicht dürfen'],["don't have to",'nicht müssen'],['be able to','können']],"Achtung: mustn't heißt nicht dürfen!"],
+  ['q','Can you come to the cinema?','Sorry, I have to study.',['Sorry, I has to study.','Sorry, I must to study.'],'Bei I: have to. Nach must steht kein to.'],
+  ['p','Was gehört zusammen?',[['be allowed to','dürfen'],['had to','musste'],['could','konnte'],['must','müssen']],'be allowed to: dürfen. had to: musste. could: konnte.'],
+  ['h',"You don't have to help me.",["mustn't",'has'],"don't have to = nicht müssen."]],
+if:[
+  ['s','Wo steht das im Wenn-Satz?',[['if-Teil',['it rains','she calls','we win']],['Hauptteil',["I'll help","we'll be late","he'll come"]]],'Im if-Teil steht kein will. Im Hauptteil steht will.'],
+  ['m','Verbinde die Sätze.',[['If it rains,',"we'll stay at home."],["If I'm hungry,","I'll eat something."],['If we win,',"we'll have a party."],["If you're cold,",'you can have my jacket.']],'if-Teil: Simple Present. Hauptteil: will oder can.'],
+  ['q','What will you do if it rains?',"I'll watch a film.",['I watched a film.','I watching a film.'],"Zukunft: I'll = I will."],
+  ['h',"I won't forget your birthday.",['want',"don't"],"won't = will not."]],
+re:[
+  ['s','Person oder Ding?',[['who',['the girl','my teacher','the man']],['which',['the bike','a film','the book']]],'Personen: who. Dinge: which.'],
+  ['m','Was gehört zusammen?',[['I','myself'],['he','himself'],['we','ourselves'],['they','themselves']],'I, myself · he, himself · we, ourselves · they, themselves'],
+  ['q','Who is that?',"That's the boy who lives next door.",["That's the boy which lives next door.","That's the boy what lives next door."],'Der Junge ist eine Person: who.'],
+  ['p','Was gehört zusammen?',[['you','yourself'],['she','herself'],['it','itself'],['you two','yourselves']],'Eine Person: yourself. Mehrere: yourselves.'],
+  ['h','He taught himself to swim.',['herself','thought'],'Er hat es sich selbst beigebracht: himself.']]
+};
+for (const t of TOPICS) if (PLAY[t.id]) t.items.push(...PLAY[t.id]);
+
+/* Vocabulary: [English, German, short explanation, example sentence]. A slash separates several right answers. */
+const VOCAB = [
+{ id:'va', name:'Schule', items:[
+  ['subject','Schulfach','Zum Beispiel Mathe, Englisch oder Sport.','My favourite subject is art.'],
+  ['timetable','Stundenplan','Da steht, wann du welches Fach hast.',"What's on our timetable today?"],
+  ['mark','Note','Die bekommst du für einen Test.','I got a good mark in English.'],
+  ['mistake','Fehler','Etwas, das nicht richtig ist.','I made only one mistake.'],
+  ['break','Pause','Freie Zeit zwischen den Stunden.','We play football in the break.'],
+  ['exercise book','Heft','Darin schreibst du im Unterricht.','Open your exercise book, please.'],
+  ['pencil case','Federmäppchen','Darin sind deine Stifte.','My pencil case is blue.'],
+  ['to explain','erklären','So reden, dass es jemand versteht.','Can you explain this word?'],
+  ['to repeat','wiederholen','Etwas noch einmal sagen oder machen.','Please repeat the sentence.'],
+  ['to improve','verbessern','Besser werden.','I want to improve my English.'],
+  ['to borrow','sich ausleihen','Du nimmst etwas und gibst es zurück.','Can I borrow your pen?'],
+  ['to lend','verleihen','Du gibst etwas und bekommst es zurück.','Can you lend me your ruler?'],
+  ['to pass','bestehen','Einen Test schaffen.','I hope I pass the test.'],
+  ['to fail','durchfallen','Einen Test nicht schaffen.',"Don't worry, you won't fail."],
+  ['to forget','vergessen','Nicht mehr daran denken.',"Don't forget your homework!"],
+  ['difficult','schwierig','Das Gegenteil von easy.','This question is difficult.']]},
+{ id:'vb', name:'Freunde und Gefühle', items:[
+  ['angry','wütend','Wenn dich etwas richtig ärgert.','Why are you so angry?'],
+  ['proud','stolz','Wenn dir etwas gut gelungen ist.','My parents are proud of me.'],
+  ['worried','besorgt','Wenn du dir Sorgen machst.','Mum is worried about you.'],
+  ['jealous','eifersüchtig','Wenn du haben willst, was andere haben.','He is jealous of his brother.'],
+  ['bored','gelangweilt','Wenn du nichts zu tun hast.',"I am bored. Let's go out!"],
+  ['excited','aufgeregt','Wenn du dich riesig auf etwas freust.','We are excited about the trip.'],
+  ['lonely','einsam','Wenn du dich allein fühlst.','She feels lonely in the new town.'],
+  ['surprised','überrascht','Wenn du etwas nicht erwartet hast.','I was surprised to see him.'],
+  ['to trust','vertrauen','Glauben, dass jemand ehrlich ist.','You can trust me.'],
+  ['to argue','streiten','Mit Worten, nicht mit Fäusten.','They argue all the time.'],
+  ['to apologize / to apologise','sich entschuldigen','Sorry sagen.','You should apologize to her.'],
+  ['to promise','versprechen','Sagen, dass du es ganz sicher machst.',"I promise I'll help you."],
+  ['secret','Geheimnis','Das darf niemand wissen.','Can you keep a secret?'],
+  ['advice','Rat','Du sagst, was jemand tun soll. Kein Plural!','Thank you for your advice.'],
+  ['neighbour / neighbor','Nachbar','Wohnt gleich nebenan.','Our neighbour has got a cat.'],
+  ['friendship','Freundschaft','Das, was Freunde verbindet.','Friendship is important to me.']]},
+{ id:'vc', name:'Reisen und Stadt', items:[
+  ['journey','Reise','Der Weg von einem Ort zum anderen.','The journey took five hours.'],
+  ['luggage','Gepäck','Koffer und Taschen. Kein Plural!','Where is our luggage?'],
+  ['platform','Bahnsteig','Dort wartest du auf den Zug.','The train leaves from platform two.'],
+  ['station','Bahnhof','Dort halten die Züge.',"Let's meet at the station."],
+  ['airport','Flughafen','Dort starten Flugzeuge.','The airport is very big.'],
+  ['map','Stadtplan','Er zeigt dir den Weg.','Look at the map!'],
+  ['sights','Sehens\u00adwürdigkeiten','Zum Beispiel Big Ben in London.','We saw all the sights.'],
+  ['abroad','im Ausland','In einem anderen Land.','My aunt lives abroad.'],
+  ['to arrive','ankommen','Das Ziel erreichen.','We arrive at six.'],
+  ['to get lost','sich verlaufen','Den Weg nicht mehr finden.','It is easy to get lost here.'],
+  ['to cross','überqueren','Auf die andere Seite gehen.','Cross the street here.'],
+  ['to turn left','links abbiegen','Das Gegenteil ist turn right.','Turn left at the church.'],
+  ['straight on','geradeaus','Nicht links und nicht rechts.','Go straight on.'],
+  ['opposite','gegenüber','Auf der anderen Seite.','The bank is opposite the park.'],
+  ['bridge','Brücke','Sie führt über einen Fluss.','Walk over the bridge.'],
+  ['traffic lights','Ampel','Rot, gelb, grün. Immer Plural!','Stop at the traffic lights.']]},
+{ id:'vd', name:'Essen und Alltag', items:[
+  ['meal','Mahlzeit','Frühstück, Mittagessen oder Abendessen.','Dinner is my favourite meal.'],
+  ['vegetables','Gemüse','Karotten, Erbsen und so weiter.','Eat your vegetables!'],
+  ['meat','Fleisch','Vegetarier essen das nicht.',"She doesn't eat meat."],
+  ['spicy','scharf','Es brennt auf der Zunge.','This soup is very spicy.'],
+  ['delicious','köstlich','Es schmeckt richtig gut.','The cake is delicious!'],
+  ['thirsty','durstig','Wenn du etwas trinken willst.','I am thirsty. Can I have some water?'],
+  ['recipe','Rezept','Da steht, wie man etwas kocht.',"This is my grandma's recipe."],
+  ['bill','Rechnung','Die bezahlst du im Restaurant.','Can we have the bill, please?'],
+  ['plate','Teller','Darauf liegt dein Essen.','Put the pizza on a plate.'],
+  ['fridge','Kühlschrank','Darin bleibt die Milch kalt.','The milk is in the fridge.'],
+  ['to order','bestellen','Im Restaurant sagen, was du willst.','I would like to order a burger.'],
+  ['to tidy up','aufräumen','Alles wieder an seinen Platz tun.','I have to tidy up my room.'],
+  ['to wash up','abwaschen','Teller und Tassen sauber machen.','Can you help me wash up?'],
+  ['to wake up','aufwachen','Aufhören zu schlafen.','I wake up at seven.'],
+  ['to get dressed','sich anziehen','T-Shirt, Hose, Socken: fertig!','Get dressed, we are late!'],
+  ['rubbish','Müll','Der kommt in die Tonne.','Please take out the rubbish.']]},
+{ id:'ve', name:'Freizeit und Medien', items:[
+  ['message','Nachricht','Die schickst du mit dem Handy.','I sent you a message.'],
+  ['screen','Bildschirm','Darauf schaust du gerade.','My screen is broken.'],
+  ['advert','Werbung','Sie will, dass du etwas kaufst.','This advert is funny.'],
+  ['pocket money','Taschengeld','Geld, das du von deinen Eltern bekommst.','I get my pocket money on Friday.'],
+  ['competition','Wettbewerb','Der Beste gewinnt.','Our band won the competition.'],
+  ['goal','Tor','Beim Fußball: Der Ball ist drin!','She scored a goal.'],
+  ['coach','Trainer','Er oder sie trainiert dein Team.','Our coach is really nice.'],
+  ['opponent','Gegner','Gegen den spielst du.','Our opponent was too strong.'],
+  ['audience','Publikum','Die Leute, die zuschauen.','The audience loved the show.'],
+  ['stage','Bühne','Dort stehen die Schauspieler.','The singer is on stage.'],
+  ['to join','mitmachen','Dazukommen, zum Beispiel in ein Team.','Do you want to join our team?'],
+  ['to practise / to practice','üben','Immer wieder machen, bis es klappt.','I practise the guitar every day.'],
+  ['to choose','auswählen','Eins von mehreren nehmen.','You can choose a colour.'],
+  ['to spend','ausgeben','Mit Geld bezahlen.',"Don't spend all your money!"],
+  ['to record','aufnehmen','Ton oder Video speichern.',"Let's record a video."],
+  ['to cheer','jubeln','Laut rufen, weil du dich freust.','The fans cheer for their team.']]},
+{ id:'vf', name:'Natur', items:[
+  ['environment','Umwelt','Die Natur um uns herum.','We must help the environment.'],
+  ['to protect','schützen','Aufpassen, dass nichts passiert.','We have to protect the animals.'],
+  ['pollution','Verschmutzung','Schmutz in Luft oder Wasser.','Pollution is a big problem.'],
+  ['forest','Wald','Dort stehen ganz viele Bäume.','There are deer in the forest.'],
+  ['field','Feld','Dort wächst zum Beispiel Mais.','The cows are in the field.'],
+  ['lake','See','Wasser mit Land drum herum.','We swam in the lake.'],
+  ['river','Fluss','Er fließt bis ins Meer.','The river is very long.'],
+  ['coast','Küste','Dort trifft das Land auf das Meer.','They live on the coast.'],
+  ['wave','Welle','Surfer lieben sie.','That was a huge wave!'],
+  ['island','Insel','Land mit Wasser drum herum.','Britain is an island.'],
+  ['thunderstorm','Gewitter','Mit Blitz und Donner.','I am afraid of thunderstorms.'],
+  ['sunset','Sonnen\u00aduntergang','Abends wird der Himmel rot.','What a beautiful sunset!'],
+  ['dangerous','gefährlich','Das Gegenteil von safe.','Sharks can be dangerous.'],
+  ['to feed','füttern','Einem Tier Essen geben.','Can I feed your axolotl?'],
+  ['to grow','wachsen','Größer werden.','Plants need water to grow.'],
+  ['to hunt','jagen','Tiere fangen, um sie zu fressen.','Lions hunt at night.']]},
+{ id:'vg', name:'Kleine Helfer', items:[
+  ['maybe','vielleicht','Du bist nicht sicher.','Maybe he is ill.'],
+  ['suddenly','plötzlich','Ganz schnell und überraschend.','Suddenly the door opened.'],
+  ['almost','fast','Nicht ganz, aber nah dran.','I am almost ready.'],
+  ['instead','stattdessen','Etwas anderes dafür.',"Let's walk instead."],
+  ['although','obwohl','Etwas passiert trotzdem.','Although it rained, we had fun.'],
+  ['until','bis','Dann hört es auf.','Wait until I come back.'],
+  ['while','während','Zwei Dinge zur gleichen Zeit.','I listen to music while I cook.'],
+  ['usually','normalerweise','Meistens ist es so.','I usually get up at seven.'],
+  ['still','immer noch','Es hat nicht aufgehört.','Are you still hungry?'],
+  ['without','ohne','Das Gegenteil von with.',"I can't live without music."],
+  ['enough','genug','Mehr brauchst du nicht.','We have enough time.'],
+  ['together','zusammen','Nicht allein.',"Let's do it together."],
+  ['again','wieder','Noch einmal.','Can you say that again?'],
+  ['between','zwischen','In der Mitte von zwei Dingen.','I sit between Mia and Tom.'],
+  ['through','durch','Auf der einen Seite rein, auf der anderen raus.','We walked through the park.'],
+  ['because','weil','Du sagst den Grund.','I am tired because I got up early.']]}
 ];

@@ -1,12 +1,14 @@
 /* Sound effects are made here in the browser. The spoken sentences come from the recordings in voice.js. */
 const SND = (() => {
-  let ac = null, out = null, tuneOut = null, on = true, talk = null, turn = 0;
-  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
-  const ready = force => {
-    if (!on && !force) return false;
+  let ac = null, out = null, tuneOut = null, on = true, stale = false;
+  // An iPhone can leave the sound engine dead after a call, a lock or a switch to another app, sometimes
+  // while it still claims to be running. So a fresh one is built on the first tap after coming back.
+  const ready = () => {
+    if (!on) return false;
     try {
+      if (ac && (stale || ac.state === 'interrupted' || ac.state === 'closed')) { try { ac.close(); } catch {} ac = tuneOut = null; }
       if (!ac) {
-        ac = new (window.AudioContext || window.webkitAudioContext)();
+        ac = new (window.AudioContext || window.webkitAudioContext)(); stale = false;
         out = ac.createGain(); out.gain.value = .85; out.connect(ac.destination);
       }
       if (ac.state !== 'running') ac.resume().catch(() => {});
@@ -51,6 +53,10 @@ const SND = (() => {
     whoosh() { hiss(0, .5, .8, 1200); tone(64, 0, .5, .14, 'sine', 88); },
     blub()   { [0,.12,.26,.36,.5,.62].forEach((t, i) => tone(58 + i * 3, t, .1, .26, 'sine', 72 + i * 3)); },
     dizzy()  { [0,.2,.4,.6].forEach((t, i) => tone(80 - i * 4, t, .2, .2, 'sine', 73 - i * 4)); },
+    pop()    { hiss(0, .07, .9, 1500); tone(70, 0, .1, .3, 'sine', 91); },
+    pair(n = 1) { tone(74 + n * 2, 0, .14, .24); tone(81 + n * 2, .09, .24, .24); },
+    nope()   { tone(55, 0, .14, .24, 'triangle', 50); },
+    flip()   { hiss(0, .1, .5, 2200); tone(72, .02, .07, .1, 'sine', 79); },
     gulp()  { tone(84, 0, .6, .09, 'sine', 62); },
     crunch(){ [0,.24,.48].forEach(t => { hiss(t, .09, .8, 1700); tone(50, t, .07, .2, 'square', 44); }); },
     knock() { [0,.45,.9,1.12,1.34].forEach(t => { hiss(t, .06, .9, 1100); tone(57, t, .06, .25, 'square', 48); }); },
@@ -64,28 +70,43 @@ const SND = (() => {
     },
     hush() { if (tuneOut) { tuneOut.gain.setTargetAtTime(0, ac.currentTime, .04); tuneOut = null; } }
   };
-  const shush = () => { turn++; if (talk) { try { talk.stop(); } catch {} talk = null; } };
-  session('ambient');                                 // don't stop her own music
+  /* The voice uses one ordinary audio player, apart from the effects: it can be tapped again and again,
+     and an iPhone plays it in silent mode too. */
+  let player = null, url = '', said = '', done = null;
+  const ended = () => { const f = done; done = null; f?.(); };
+  const shush = () => { if (player && !player.paused) player.pause(); ended(); };
+  const loadVoice = () => { if (typeof VOICE !== 'undefined' || document.querySelector('script[data-again]')) return;
+    const s = document.createElement('script'); s.src = 'voice.js'; s.dataset.again = 1; s.onerror = () => s.remove(); document.body.append(s); };
+  addEventListener('error', e => { if (/voice\.js/.test(e.target?.src || '')) later = true; }, true);
+  let later = false;                                  // the recordings did not load the first time
   return {
-    // Says a recorded sentence. Only ever called by the "Anhören" button, so it plays even when the effects are off.
-    async speak(text) {
-      shush(); const mine = turn;
-      if (!ready(true)) return false;
-      for (let i = 0; typeof VOICE === 'undefined' && i < 40; i++) await new Promise(r => setTimeout(r, 150));   // still loading
+    // Says a recorded sentence. Only ever called by an "Anhören" button, so it plays even when the effects are off.
+    async speak(text, whenDone) {
+      shush(); done = whenDone;
+      const mine = whenDone;
+      if (typeof VOICE === 'undefined') {
+        if (later) { later = false; loadVoice(); }
+        for (let i = 0; typeof VOICE === 'undefined' && i < 40; i++) await new Promise(r => setTimeout(r, 150));   // still loading
+        if (done !== mine) return true;
+      }
       const clip = typeof VOICE === 'undefined' ? null : VOICE[text];
-      if (mine !== turn) return true;
-      if (!clip) return false;
+      if (!clip) { ended(); return false; }
       try {
-        const buf = await ac.decodeAudioData(Uint8Array.from(atob(clip), c => c.charCodeAt(0)).buffer);
-        if (mine !== turn) return true;
-        session('playback');               // so it can be heard in silent mode too
-        const s = talk = ac.createBufferSource(); s.buffer = buf; s.connect(out);
-        s.onended = () => { if (talk === s) talk = null; if (!talk) { session('ambient'); if (!on) ac.suspend().catch(() => {}); } };
-        s.start(ac.currentTime + .02); return true;
-      } catch { return false; }
+        if (!player) { player = new Audio(); player.preload = 'auto'; player.onended = ended; }
+        if (said !== text) {
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(new Blob([Uint8Array.from(atob(clip), c => c.charCodeAt(0))], { type: 'audio/mpeg' }));
+          player.src = url; said = text;
+        } else player.currentTime = 0;
+        await player.play(); return true;
+      } catch (e) {
+        if (e?.name === 'AbortError') return true;     // she tapped again: the newer one is playing
+        said = ''; ended(); return false;
+      }
     },
     play(name, arg) { if (ready()) try { fx[name](arg); } catch {} },
     hush() { shush(); if (ac) fx.hush(); },
-    set(v) { on = v; if (ac && !v) { shush(); fx.hush(); ac.suspend().catch(() => {}); } }
+    sleep() { shush(); if (ac) fx.hush(); stale = true; },
+    set(v) { on = v; if (ac && !v) { fx.hush(); ac.suspend().catch(() => {}); } }
   };
 })();
