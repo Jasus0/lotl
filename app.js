@@ -407,12 +407,30 @@ const V = {
       <button class="big stick" data-go="home">Weiter</button></div>`;
   }
 };
+/* Transitions. The old screen stays on top for a moment and fades out while the new one glides in.
+   It can't be tapped, so quick fingers never have to wait. */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const place = v => v === 'home' ? 0 : v === 'topics' ? 1 : v === 'words' ? 1.1 : v.startsWith('t:') ? 1.2 : v === 'me' ? 2 : 9;
+let ghost = null, seen = '', wasAsking = false;
+function leave() {
+  ghost?.remove(); ghost = null;
+  if (!app.firstChild || still()) return;
+  const g = ghost = document.createElement('div'), box = document.createElement('div'), y = window.scrollY;
+  g.className = 'ghost'; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.dataset.page = document.documentElement.dataset.page || '';
+  box.append(...app.childNodes); box.querySelector('nav')?.remove(); box.querySelectorAll('[id]').forEach(e => { if (!e.closest('svg')) e.removeAttribute('id'); });
+  g.append(box); document.body.append(g); g.scrollTop = y;
+  setTimeout(() => { g.remove(); if (ghost === g) ghost = null; }, 180);
+}
 function draw() {
   if (!S.placed && view !== 'quiz' && view !== 'hatch') view = 'hello';
   // Redrawing replaces everything, so keep what was typed and which button had the focus.
   const typed = ['answer','petname','code','rename','en','de'].map(i => [i, document.getElementById(i)?.value]), f = document.activeElement?.closest?.('#app button')?.dataset, k = f && Object.keys(f)[0];
   const spot = k && `[data-${k}="${f[k]}"]`, same = draw.at === view + (R?.i ?? '');
   draw.at = view + (R?.i ?? ''); lastDay = today();
+  const key = draw.at + (view === 'hatch' ? hatched : ''), old = seen.replace(/(quiz|hatch|done|home|hello|topics|words|me).*/, '$1'), moved = seen && key !== seen;
+  const kind = !moved ? '' : view === 'quiz' && old === 'quiz' ? 'next' : place(view) > 8 || place(old) > 8 ? 'fade' : place(view) >= place(old) ? 'fwd' : 'back';
+  if (moved || (wasAsking && !asking)) leave();
+  seen = key; wasAsking = asking; app.dataset.in = kind;
   document.documentElement.dataset.page = view === 'quiz' ? { ok:'ok', no:'no' }[R.state] || '' : view;
   const at = view.startsWith('t:') && view.slice(2);
   app.innerHTML = at ? (isWord(at + '-0') ? V.theme(at) : V.topic(at)) : V[view]();
@@ -423,7 +441,7 @@ function draw() {
     if (asking) app.querySelector('[data-do=stay]').focus();
     else if (R.state === 'ask' && a) a.focus({ preventScroll: true });
     else if (R.state === 'ask') ;
-    else { app.querySelector('[data-do=next]').focus({ preventScroll: true }); const end = () => app.querySelector('.fb')?.scrollIntoView({ block: 'end' }); end(); later(280, end); }
+    else { app.querySelector('[data-do=next]').focus({ preventScroll: true }); window.scrollTo?.({ top: app.offsetTop + app.offsetHeight - window.innerHeight, behavior: still() ? 'auto' : 'smooth' }); }
   }
   wires(); saveRound();
 }

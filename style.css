@@ -85,7 +85,7 @@ details{background:#fff;border-radius:22px;padding:0 16px}summary{padding:13px 0
 .deck{background:#b9a5ff;box-shadow:inset 0 -7px 0 #7a5fd6,inset 0 4px 0 #fff6}.card.own{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:84px;padding-right:20px}.card.own h3{font-size:26px}.card.own svg{width:44px;height:44px}.card.own span{font:400 20px/1 var(--fun)}
 .flash{display:grid;align-content:center;justify-items:center;gap:14px;min-height:270px;padding:24px 18px 30px;border-radius:32px;background:#fff;box-shadow:inset 0 -9px 0 var(--line);text-align:center;font-size:21px}
 .flash b{font:400 44px/1.1 var(--fun);overflow-wrap:anywhere}.flash.back{background:#fff3c4;box-shadow:inset 0 -9px 0 #e8c44e}.flash.back b{font-size:36px;color:#b02a50}.flash i{font-style:normal;font-weight:600;font-size:23px;line-height:1.3}
-.turn{animation:turn .32s ease-out}@keyframes turn{from{transform:perspective(900px) rotateY(80deg)}}
+.turn{animation:turn .38s var(--ease)}@keyframes turn{from{transform:perspective(900px) rotateY(80deg)}}
 .listen{display:flex;align-items:center;justify-content:center;gap:12px;align-self:center;min-height:64px;padding:8px 28px 14px;border-radius:24px;background:#7fd0ff;box-shadow:inset 0 -6px 0 #2f8cc4;font:400 25px/1 var(--fun)}.listen svg{width:34px;height:34px}.listen:active{transform:scale(.96)}
 .talk{animation:talk .5s ease-in-out infinite alternate}@keyframes talk{to{transform:scale(1.05);filter:brightness(1.1)}}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.list li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;background:#fff;border-radius:18px;padding:11px 16px}.list span{flex:1;text-align:right;color:var(--soft)}.list .got{background:var(--leaf)}.list .got span{color:var(--ink)}.list button{width:44px;height:44px;margin:-6px -10px -6px 0;padding:12px;color:var(--soft)}.list button svg{width:20px;height:20px;display:block}
@@ -142,7 +142,7 @@ details{background:#fff;border-radius:22px;padding:0 16px}summary{padding:13px 0
 .still .head{animation:nod .24s ease-in-out infinite alternate}
 .crack .whole{animation:crack .22s ease-in-out infinite alternate}@keyframes crack{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .bub{animation:bub 7s linear infinite}@keyframes bub{from{transform:translateY(40px);opacity:0}20%{opacity:.7}to{transform:translateY(-190px);opacity:0}}
-.fb{animation:up .22s ease-out}@keyframes up{from{transform:translateY(14px);opacity:0}}
+.fb{animation:up .32s var(--ease)}@keyframes up{from{transform:translateY(26px);opacity:0}}
 .opt.no,.tile.no,.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 /* tapping the pet */
 .p-wiggle .whole{animation:tickle .14s ease-in-out 8 alternate}.p-wiggle .armL,.p-hop .armL{animation:armL .2s ease-in-out 6 alternate}.p-wiggle .armR,.p-hop .armR{animation:armR .2s ease-in-out 6 alternate}
@@ -157,6 +157,18 @@ details{background:#fff;border-radius:22px;padding:0 16px}summary{padding:13px 0
 @keyframes puff{to{transform:scale(.3) translateY(-20px);opacity:0}}
 @keyframes fall{0%{opacity:1;transform:none}100%{opacity:.9;transform:translateY(420px) rotate(560deg)}}
 .fb .peek{animation:peek .3s ease-out}@keyframes peek{from{transform:translateY(60px)}}
+/* transitions between screens and questions (see leave() in app.js) */
+:root{--ease:cubic-bezier(.2,.8,.25,1)}
+.ghost{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;background:var(--page);animation:out .14s ease-out both}.ghost>div{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--foam);overflow-x:clip}.ghost *{animation:none!important;transition:none!important}
+@media(display-mode:standalone){.ghost{bottom:auto;height:100vh}}
+@keyframes out{to{opacity:0}}
+/* the menu stays put above the old screen */
+#app>nav{z-index:7}
+[data-in=fwd]{--x:34px}[data-in=back]{--x:-34px}[data-in=next]{--x:44px}[data-in=fade]{--y:18px}
+[data-in=fwd]>.pad,[data-in=back]>.pad,[data-in=fade]>.pad,[data-in=fade]>.quiz>:not(.top),[data-in=next]>.quiz>:not(.top):not(.foot){animation:in .32s var(--ease) .07s backwards}
+@keyframes in{from{opacity:0;transform:translate(var(--x,0),var(--y,0))}}
+[data-in=fwd]>nav [aria-current],[data-in=back]>nav [aria-current],[data-in=fade] nav [aria-current],.opt[aria-pressed=true]:enabled,.end[aria-pressed=true]:enabled,.tiles.to .tile:last-child:enabled{animation:pick .24s var(--ease)}@keyframes pick{from{transform:scale(.92)}55%{transform:scale(1.03)}}
+.veil{animation:veil .2s ease-out}@keyframes veil{from{background:#06283a00}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* touch */
 html{touch-action:manipulation}button,summary,.stats{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
