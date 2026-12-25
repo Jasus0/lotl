@@ -336,7 +336,7 @@ const V = {
   },
   topics() {
     const list = p => `<div class="cards">${TOPICS.filter(t => t.part === p).map((t, i) => `<button class="card" data-go="t:${t.id}" style="--c:${COLORS[i % 6][0]};--d:${COLORS[i % 6][1]}"><h3>${t.name}</h3>${stars(t)}</button>`).join('')}</div>`;
-    return `${head('Themen')}<div class="pad"><button class="card own" data-go="words" style="--c:#ffcf33;--d:#d08f00"><h3>Wörter lernen</h3>${I.cards}</button><h2>Grundlagen</h2>${list(1)}<h2>Klasse 7</h2>${list(2)}</div>${nav()}`;
+    return `${head('Themen')}<div class="pad"><button class="card own" data-go="words" style="--c:#ffcf33;--d:#d08f00"><h3>Wörter lernen</h3>${I.cards}</button><h2>Wörter für die Schule</h2><div class="cards">${VOCAB.map((t, i) => t.school ? `<button class="card" data-go="t:${t.id}" style="--c:${COLORS[(i + 1) % 6][0]};--d:${COLORS[(i + 1) % 6][1]}"><h3>${t.name}</h3>${stars(t)}</button>` : '').join('')}</div><h2>Grundlagen</h2>${list(1)}<h2>Klasse 7</h2>${list(2)}</div>${nav()}`;
   },
   topic(id) {
     const t = TOPICS.find(t => t.id === id);
@@ -395,7 +395,7 @@ const V = {
     return `${head(t.name)}<div class="pad">${ids.length ? `<button class="big" data-do="learn" data-topic="${id}">${ids.some(isNew) ? 'Karten lernen!' : 'Üben!'}</button>` : '<p>Schreib hier Wörter aus deinem Buch auf. Lotl fragt sie dich dann ab.</p>'}
       ${mine ? `<div class="add"><input id="en" aria-label="Englisch" placeholder="Englisch" lang="en" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"><input id="de" aria-label="Deutsch" placeholder="Deutsch" maxlength="60" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button class="quiet line" data-do="add">Dazu!</button>${msg ? `<p role="status"><b>${esc(msg)}</b></p>` : ''}</div>` : ''}
       <ul class="list">${(mine ? [...ids].reverse() : ids).map(w => { const [en, de] = wordAt(w); return `<li class="${S.items[w]?.b >= 3 ? 'got' : ''}"><b lang="en">${esc(clear(en))}</b><span>${esc(de)}</span>${mine ? `<button data-do="drop" data-word-id="${w}" aria-label="${esc(en)} löschen">${I.x}</button>` : ''}</li>`; }).join('')}</ul>
-      <button class="quiet line" data-go="words">Zurück</button></div>${nav()}`;
+      <button class="quiet line" data-go="${from}">Zurück</button></div>${nav()}`;
   },
   done() {
     const l = level(), up = l > R.before, fit = OUTFITS.filter(o => o.lvl > R.before && o.lvl <= l), top = R.top || 0;
@@ -472,7 +472,8 @@ function paint(m, text) {
   svg.outerHTML = scene(stage(), S.outfit, mood, S.move);
   if (say) say.innerHTML = msg ? `<span>${esc(msg)}</span>` : '';
 }
-const go = v => { calm(); view = v; mood = msg = ''; arm = asking = false; draw(); scrollTo(0, 0); };
+let from = 'words';      // where Zurück leads on a word theme: it can be opened from two pages
+const go = v => { calm(); if (v.startsWith('t:') && (view === 'topics' || view === 'words')) from = view; view = v; mood = msg = ''; arm = asking = false; draw(); scrollTo(0, 0); };
 
 /* ---------- taps ---------- */
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec = s => JSON.parse(decodeURIComponent(escape(atob(s.trim()))));

@@ -378,7 +378,8 @@ re:[
 };
 for (const t of TOPICS) if (PLAY[t.id]) t.items.push(...PLAY[t.id]);
 
-/* Vocabulary: [English, German, short explanation, example sentence]. A slash separates several right answers. */
+/* Vocabulary: [English, German, short explanation, example sentence]. A slash separates several right answers.
+   Themes with school:true also appear directly on the Themen page. */
 const VOCAB = [
 { id:'va', name:'Schule', items:[
   ['subject','Schulfach','Zum Beispiel Mathe, Englisch oder Sport.','My favourite subject is art.'],
@@ -397,6 +398,45 @@ const VOCAB = [
   ['to fail','durchfallen','Einen Test nicht schaffen.',"Don't worry, you won't fail."],
   ['to forget','vergessen','Nicht mehr daran denken.',"Don't forget your homework!"],
   ['difficult','schwierig','Das Gegenteil von easy.','This question is difficult.']]},
+{ id:'vh', name:'Schulsachen', school:true, items:[
+  ['pen','Kugelschreiber','Damit schreibst du, meistens in Blau.','Can I have a blue pen?'],
+  ['pencil','Bleistift','Den kannst du wieder wegradieren.','I draw with a pencil.'],
+  ['book','Buch','Darin kannst du lesen.','This book is really good.'],
+  ['rubber / eraser','Radiergummi','Damit machst du Bleistift wieder weg.','Can I use your rubber?'],
+  ['ruler','Lineal','Damit ziehst du gerade Linien.','Draw a line with your ruler.'],
+  ['pencil sharpener / sharpener','Anspitzer','Er macht deinen Bleistift wieder spitz.','Where is my pencil sharpener?'],
+  ['fountain pen','Füller','Er schreibt mit Tinte.','She writes with a fountain pen.'],
+  ['felt-tip / felt tip / felt-tip pen / felt tip pen','Filzstift','Damit malst du bunte Bilder.','I need a red felt-tip.'],
+  ['highlighter','Textmarker','Damit machst du wichtige Wörter bunt.','Use a yellow highlighter.'],
+  ['scissors','Schere','Damit schneidest du Papier. Immer Plural!','Where are my scissors?'],
+  ['glue','Klebstoff','Damit klebst du etwas fest.','I need some glue.'],
+  ['paper','Papier','Darauf schreibst oder malst du.','Can I have some paper, please?'],
+  ['schoolbag / school bag','Schultasche','Darin trägst du alles zur Schule.','My schoolbag is so heavy!'],
+  ['folder','Ordner','Darin sammelst du lose Blätter.','Put it in your folder.'],
+  ['notebook','Notizbuch','Darin schreibst du deine Ideen auf.','I write everything in my notebook.'],
+  ['dictionary','Wörterbuch','Da schaust du neue Wörter nach.','Look it up in a dictionary.'],
+  ['calculator','Taschen\u00adrechner','Er rechnet für dich.','You can use a calculator.'],
+  ['compasses / compass','Zirkel','Damit zeichnest du Kreise. Meistens Plural!','Draw a circle with your compasses.'],
+  ['lunch box / lunchbox','Brotdose','Darin ist dein Essen für die Pause.','There is an apple in my lunch box.'],
+  ['water bottle','Trinkflasche','Daraus trinkst du in der Pause.','My water bottle is empty.']]},
+{ id:'vi', name:'Klassenzimmer', school:true, items:[
+  ['classroom','Klassen\u00adzimmer','Dort hast du Unterricht.','Our classroom is very big.'],
+  ['desk','Schreibtisch','Daran sitzt du und schreibst.','Put your books on the desk.'],
+  ['chair','Stuhl','Darauf sitzt du.','We need two more chairs.'],
+  ['board','Tafel','Daran steht, was du abschreiben sollst.','Look at the board, please.'],
+  ['chalk','Kreide','Damit schreibt man an die Tafel.','There is no chalk left.'],
+  ['sponge','Schwamm','Er macht die Tafel sauber.','The sponge is wet.'],
+  ['shelf','Regal','Dort stehen die Bücher. Plural: shelves!','The books are on the shelf.'],
+  ['bin','Mülleimer','Dort landet der Abfall.','Throw it in the bin.'],
+  ['worksheet','Arbeitsblatt','Ein Blatt mit Übungen.','Please finish the worksheet.'],
+  ['homework','Hausaufgaben','Die machst du nach der Schule. Kein Plural!','Have you done your homework?'],
+  ['lesson','Unterrichts\u00adstunde','Sie dauert oft 45 Minuten.','The first lesson starts at eight.'],
+  ['headteacher / head teacher','Schulleitung','Er oder sie ist Chef der Schule.','Our headteacher is very friendly.'],
+  ['classmate','Mitschüler','Er oder sie geht in deine Klasse.','I like my classmates.'],
+  ['gym','Turnhalle','Dort hast du Sport.','We play basketball in the gym.'],
+  ['canteen','Mensa','Dort gibt es Mittagessen.','We have lunch in the canteen.'],
+  ['playground','Schulhof','Dort bist du in der Pause.','They are in the playground.'],
+  ['library','Bücherei','Dort kannst du Bücher ausleihen.','I often read in the library.']]},
 { id:'vb', name:'Freunde und Gefühle', items:[
   ['angry','wütend','Wenn dich etwas richtig ärgert.','Why are you so angry?'],
   ['proud','stolz','Wenn dir etwas gut gelungen ist.','My parents are proud of me.'],
